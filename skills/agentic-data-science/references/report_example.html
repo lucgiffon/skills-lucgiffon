@@ -1,0 +1,479 @@
+<title>Compte rendu de la boucle de datascience par Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of figure panels, header chart first, diagrams below, color = data source */
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --fg: #1a1e2c; --muted: #5c6378; --line: #d8dce8;
+  --accent: #3730a3; --warn: #d6453d;
+  --prod: #2f7fe0; --dvf: #0e9384; --ademe: #d9822b; --insee: #cf3f78; --bdnb: #7c4ddb; --qpv: #4c962a;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f121b; --surface: #171b27; --fg: #e8eaf3; --muted: #9aa1b6; --line: #2a3042;
+  --accent: #9497ff; --warn: #ff6b5e;
+  --prod: #5ea4ff; --dvf: #2fc6b3; --ademe: #f0a44c; --insee: #f06d9e; --bdnb: #a585f3; --qpv: #7cc650;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f121b; --surface: #171b27; --fg: #e8eaf3; --muted: #9aa1b6; --line: #2a3042;
+  --accent: #9497ff; --warn: #ff6b5e;
+  --prod: #5ea4ff; --dvf: #2fc6b3; --ademe: #f0a44c; --insee: #f06d9e; --bdnb: #a585f3; --qpv: #7cc650;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6.5vw, 3.8rem); line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+h2 .tag { font-family: var(--f-mono); font-size: .72rem; font-weight: 400; color: var(--muted); letter-spacing: .04em; }
+.eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.note { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border-radius: 10px; padding: 12px 16px; font-size: .85rem; }
+.note p { margin: 6px 0; }
+.note table { border-collapse: collapse; margin: 6px 0; }
+.note th, .note td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); }
+.note th { font-weight: 500; color: var(--muted); font-size: .78rem; }
+.note tr.on td { color: var(--dvf); font-weight: 600; }
+.note .ex { color: var(--warn); font-size: .8rem; }
+h3.sub { margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--f-display); font-size: 1rem; color: var(--dvf); }
+h3.sub .tag { font-family: var(--f-mono); font-size: .7rem; font-weight: 400; color: var(--muted); }
+.gs { color: var(--qpv); font-weight: 700; cursor: help; --c: var(--qpv); }
+.panel.summary { border: 2px solid var(--accent); border-left-width: 8px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); padding: 26px 30px; }
+.summary h2 { font-size: 1.6rem; color: var(--accent); }
+.summary ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 16px; font-size: 1.22rem; line-height: 1.65; }
+.summary b { color: var(--accent); }
+@media (max-width: 760px) { .panel.summary { padding: 18px 16px; } .summary ul { font-size: 1.05rem; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--k) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k) 35%, var(--surface)); }
+.kpi b { font-family: var(--f-display); font-size: 1.9rem; color: var(--k); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kpi span { font-size: .8rem; color: var(--muted); }
+.scroll { overflow-x: auto; }
+svg.dg { width: 100%; height: auto; display: block; min-width: 720px; }
+svg.dg text { font-family: var(--f-body); }
+.bt { fill: var(--fg); font-size: 14px; font-weight: 600; }
+.bs { fill: var(--muted); font-size: 12px; }
+.ax { fill: var(--muted); font-size: 12px; font-family: var(--f-mono) !important; }
+.lbl { fill: var(--fg); font-size: 12px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); vertical-align: middle; margin-right: 6px; }
+.legend i.d { border-top-style: dashed; border-top-width: 2px; }
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.src { border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--surface)); }
+.src h3 { margin: 0; font-family: var(--f-display); font-size: 1.02rem; color: var(--c); }
+.src .meta { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-family: var(--f-mono); font-size: .72rem; padding: 3px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--c) 45%, var(--surface)); color: var(--fg); background: var(--surface); }
+.chip.solid { background: var(--c); border-color: var(--c); color: var(--surface); }
+[data-tip] { position: relative; cursor: help; }
+[data-tip]:hover, [data-tip]:focus { outline: 2px solid var(--c); outline-offset: 1px; }
+.src h3[data-tip] { border-radius: 6px; }
+.tipg { cursor: help; outline: none; }
+.tipg:hover rect, .tipg:focus rect { stroke-width: 3px !important; }
+.svgtip { position: fixed; z-index: 50; max-width: 260px; background: var(--fg); color: var(--bg); font: 400 .76rem/1.4 var(--f-body);
+  padding: 7px 9px; border-radius: 7px; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.src h3 .i { font-size: .8em; opacity: .7; margin-left: 4px; }
+[data-tip]:hover::after, [data-tip]:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20;
+  width: max-content; max-width: min(250px, 70vw); white-space: normal; background: var(--fg); color: var(--bg);
+  font: 400 .76rem/1.4 var(--f-body); padding: 7px 9px; border-radius: 7px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.model { display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.fgroups { display: flex; flex-direction: column; gap: 10px; }
+.fg { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: start; }
+.fg > span { font-size: .75rem; font-weight: 600; color: var(--c); padding-top: 3px; }
+.arrow { font-size: 2rem; color: var(--muted); text-align: center; }
+.stack { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.step { border-radius: 10px; padding: 12px 14px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+.step b { font-family: var(--f-display); font-size: 1rem; display: block; }
+.step small { color: var(--muted); font-size: .78rem; }
+.hp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.hp div { font-family: var(--f-mono); font-size: .72rem; background: var(--surface); border-radius: 6px; padding: 5px 6px; text-align: center; border: 1px solid var(--line); }
+.hp div b { display: block; font-size: .9rem; font-family: var(--f-mono); color: var(--accent); }
+.down { text-align: center; color: var(--muted); line-height: 1; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 28px; }
+@media (max-width: 760px) { .model { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Compte rendu de la boucle de datascience par Claude · appartements et maisons</div>
+    <h1>AVM résidentiel : 12 % d’erreur en moins que le méta AVM</h1>
+  </header>
+
+  <section class="panel summary">
+    <h2>Résumé pour stakeholders</h2>
+    <ul>
+      <li><b>Ce qui a été fait</b> : Claude a construit un modèle d’estimation des prix par essais successifs, suivant une méthodologie de travail et dans des conditions expérimentales cadrées à l’avance, avec les données internes et des données ouvertes.</li>
+      <li><b>Résultat</b> : score de 0,176 sur des dossiers réels venant de la plateforme, contre 0,201 pour le méta AVM et 0,197 pour le meilleur fournisseur.</li>
+      <li><b><span style="color:var(--warn)">⚠︎</span> Point d’attention</b> : <u>l’utilisation des données de prod pour entraîner le modèle n’est peut-être pas conforme à la réglementation</u>. Il faudrait que CA nous confirme, pour chaque dossier, si la transaction a eu lieu ou non.</li>
+      <li><b>Prochaines étapes</b> : traiter les critiques et pistes d’amélioration, vérifier le travail de Claude dans le code, sourcer et ingérer les données ouvertes nécessaires.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="kpis">
+      <div class="kpi" style="--k: var(--muted)"><b>48</b><span>versions testées</span></div>
+      <div class="kpi" style="--k: var(--dvf)"><b>14</b><span>validées</span></div>
+      <div class="kpi" style="--k: var(--accent)"><b>0,1760</b><span>ALE test · méta AVM 0,2014</span></div>
+    </div>
+    <h2>Performance de chaque version successive de l’AVM <span class="tag">ALE médiane sur le test final · plus bas = meilleur</span></h2>
+    <div class="scroll"><svg class="dg" id="chart" viewBox="0 0 1000 500" role="img" aria-label="ALE médiane des versions validées successives et des fournisseurs AVM"></svg></div>
+    <div class="legend">
+      <span><i style="--c: var(--accent)"></i>notre modèle, test final</span>
+      <span><i class="d" style="--c: var(--warn)"></i>méta AVM fournisseurs</span>
+      <span><i class="d" style="--c: var(--muted)"></i>fournisseur, sur ses dossiers</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Méthodologie d'évaluation <span class="tag">découpage sur purchase_month</span></h2>
+    <div class="scroll"><svg class="dg" id="metric" viewBox="0 0 1000 350" role="img" aria-label="Découpage temporel et règle de décision"></svg></div>
+  </section>
+
+  <section class="panel">
+    <h2>Données en entrée <span class="tag">sources brutes</span></h2>
+    <div class="sources">
+      <div class="src" style="--c: var(--prod)"><h3 tabindex="0" data-tip="Décrire le bien lui-même : taille, état, DPE, âge, adresse. Le prix réel des dossiers passés sert à apprendre.">Dossiers prod<span class="i">ⓘ</span></h3><div class="meta">cl_production_data · 32 909 dossiers</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Surface habitable en m². Médiane 93 ; 98 % des dossiers entre 19 et 419.">size</span><span class="chip" tabindex="0" data-tip="Nombre de pièces principales. Médiane 4. Manquant pour 1,4 % des dossiers.">room_nb</span><span class="chip" tabindex="0" data-tip="Année de construction. Une année avant 1000 compte comme manquante. Donne l'âge du bien à la date de valeur.">construction_year</span><span class="chip" tabindex="0" data-tip="État général déclaré, 6 valeurs : BRAND_NEW, VERY_GOOD, GOOD, NORMAL, TO_IMPROVE, TO_REPLACE.">global_state</span><span class="chip" tabindex="0" data-tip="Étiquette DPE déclarée, de A à G. Manquante pour 1,6 % des dossiers.">dpe</span><span class="chip" tabindex="0" data-tip="APARTMENT ou HOUSE. Environ 65 % de maisons.">property_type</span><span class="chip" tabindex="0" data-tip="Coordonnées WGS84 du bien. Servent à trouver les ventes DVF, les DPE, le carreau INSEE, le bâtiment BDNB et le QPV.">lat / lon</span><span class="chip" tabindex="0" data-tip="address_number, address_suffix, street_name, postal_code. Numéro absent pour 17 % des dossiers. Sert à retrouver la dernière vente du bien.">adresse</span><span class="chip" tabindex="0" data-tip="commune_code_insee. Donne le département et le prix au m² de la commune.">commune</span><span class="chip" tabindex="0" data-tip="Date de valeur, au mois. Découpe train / validation / test. Aucune donnée externe publiée après cette date n'est utilisée.">purchase_month</span><span class="chip solid" tabindex="0" data-tip="Cible : prix réel du bien en €. Médiane 185 000 €.">price_ground_truth</span></div></div>
+      <div class="src" style="--c: var(--dvf)"><h3 tabindex="0" data-tip="Ancrer le prix sur le marché réel : €/m² de la commune et des ventes voisines, et dernière vente du même bien actualisée.">DVF<span class="i">ⓘ</span></h3><div class="meta">data mart 2014-01 → 2025-06 · Etalab → 2026-06</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Date de la mutation. Une vente compte seulement si son semestre était publié à la date de valeur.">date d'acte</span><span class="chip" tabindex="0" data-tip="Valeur foncière en €. Ventes seules (nature = vente), prix > 0, doublons retirés.">prix</span><span class="chip" tabindex="0" data-tip="Surface réelle bâtie en m², > 0. Donne le prix au m².">surface réelle</span><span class="chip" tabindex="0" data-tip="Maison ou appartement. Une vente est comparée seulement à un bien du même type.">type</span><span class="chip" tabindex="0" data-tip="Position de la vente (géolocalisation Etalab). Sert aux 10 voisins et à la vente à 25 m ou moins.">lat / lon</span><span class="chip" tabindex="0" data-tip="Numéro, suffixe, voie, commune. Clé pour retrouver la dernière vente du même bien.">adresse</span></div></div>
+      <div class="src" style="--c: var(--ademe)"><h3 tabindex="0" data-tip="Situer la surface du bien dans son environnement proche. Un bien atypique pour son quartier reçoit un prix ajusté par rapport à la norme locale.">DPE ADEME<span class="i">ⓘ</span></h3><div class="meta">dpe03existant · data.ademe.fr</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Date de dépôt du DPE. Seuls les DPE reçus avant le mois de valeur comptent.">date de réception</span><span class="chip" tabindex="0" data-tip="Maison ou appartement. Les voisins sont du même type que le bien.">type</span><span class="chip" tabindex="0" data-tip="Surface habitable du logement en m², > 0. Feature : médiane du log sur les 500 DPE voisins.">surface habitable</span><span class="chip" tabindex="0" data-tip="Position géocodée du logement (_geopoint).">lat / lon</span></div></div>
+      <div class="src" style="--c: var(--insee)"><h3 tabindex="0" data-tip="Capter le revenu et la densité à 200 m. Deux rues d'une même commune peuvent avoir des prix très différents, le €/m² communal les mélange.">INSEE Filosofi 2021<span class="i">ⓘ</span></h3><div class="meta">carreaux 200 m · publié 2026-02</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Nombre d'habitants du carreau de 200 m qui contient le bien.">individus</span><span class="chip" tabindex="0" data-tip="Somme des niveaux de vie du carreau divisée par le nombre d'habitants, en € par an.">niveau de vie</span></div></div>
+      <div class="src" style="--c: var(--bdnb)"><h3 tabindex="0" data-tip="Qualifier le bâtiment : petite copropriété en pierre ou grand immeuble en béton, maison de plain-pied ou à étages.">BDNB · CSTB<span class="i">ⓘ</span></h3><div class="meta">millésimes 2025-07 et 2026-02</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Adresse liée à un bâtiment (cle_interop_adr). Le bien prend le bâtiment de l'adresse la plus proche dans sa commune.">adresse</span><span class="chip" tabindex="0" data-tip="Nombre de logements du bâtiment (fichiers fonciers).">logements</span><span class="chip" tabindex="0" data-tip="Nombre de niveaux du bâtiment (fichiers fonciers).">niveaux</span><span class="chip" tabindex="0" data-tip="Hauteur moyenne du bâtiment en m (IGN BD TOPO).">hauteur</span><span class="chip" tabindex="0" data-tip="Matériau principal des murs, en catégories (pierre, brique, béton, etc.).">matériau des murs</span></div></div>
+      <div class="src" style="--c: var(--qpv)"><h3 tabindex="0" data-tip="Signaler un quartier prioritaire, souvent moins cher que les rues voisines alors que le €/m² local ne le voit pas.">QPV · ANCT<span class="i">ⓘ</span></h3><div class="meta">contours 2015 et 2024 · data.gouv.fr</div>
+        <div class="chips"><span class="chip" tabindex="0" data-tip="Contours des quartiers prioritaires de la politique de la ville. Version 2015 pour une date de valeur avant 2024, version 2024 ensuite. Feature qpv = 0 ou 1.">polygones</span></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Enrichissement de nos données de prod par des sources de données ouvertes <span class="tag">vue générale</span></h2>
+    <div class="scroll"><svg class="dg" id="pipe" viewBox="0 0 1000 620" role="img" aria-label="Pipeline de preprocessing"></svg></div>
+  </section>
+
+  <section class="panel" style="--c: var(--dvf)">
+    <h2>Traitement des données DVF</h2>
+    <div class="note">
+      <b>ⓘ Conditions réelles d’utilisation</b>
+      <p>En production, seule la dernière version de DVF est disponible, publiée au semestre précédent. Pour reproduire ces conditions, les features DVF (€/m² commune, €/m² des 10 voisins, dernière vente du bien) sont construites en entraînement, validation et test avec la même règle :</p>
+      <table>
+        <tr><th tabindex="0" style="--c: var(--accent)" data-tip="Date de valeur : mois de l’estimation du bien, champ purchase_month du dossier.">mois de la date de valeur <span style="color:var(--accent)">ⓘ</span></th><th>dernière vente DVF utilisable</th></tr>
+        <tr><td>janvier – avril</td><td>30 juin de l’année d’avant</td></tr>
+        <tr class="on"><td>mai – octobre</td><td>31 déc. de l’année d’avant</td></tr>
+        <tr><td>novembre – décembre</td><td>30 juin de la même année</td></tr>
+      </table>
+      <p class="ex">ex. date de valeur 2026-08 → ventes jusqu’au 31 déc. 2025</p>
+    </div>
+    <h3 class="sub">€/m² commune et des 10 voisins <span class="tag">fenêtre publiée</span></h3>
+    <div class="scroll"><svg class="dg" id="dvf" viewBox="0 0 1000 245" role="img" aria-label="Règle de publication DVF et fenêtre de 84 mois"></svg></div>
+    <h3 class="sub">Dernière vente du même bien <span class="tag">appariement</span></h3>
+    <div class="scroll"><svg class="dg" id="prev" viewBox="0 0 1000 300" role="img" aria-label="Appariement de la dernière vente"></svg></div>
+    <h3 class="sub">Prix actualisé depuis la dernière vente <span class="tag">indice semestriel</span></h3>
+    <div class="scroll"><svg class="dg" id="idx" viewBox="0 0 1000 300" role="img" aria-label="Construction de l'indice semestriel"></svg></div>
+  </section>
+
+  <section class="panel">
+    <h2>Enrichissement géographique <span class="tag">coordonnées → open data</span></h2>
+    <div class="scroll"><svg class="dg" id="geo" viewBox="0 0 1000 450" role="img" aria-label="Enrichissements géographiques"></svg></div>
+  </section>
+
+  <section class="panel">
+    <h2>Modèle final <span class="tag">1.0.0.0.0.0.2.2.13.0.1.0.2.2</span></h2>
+    <div class="model">
+      <div class="fgroups">
+        <div class="fg" style="--c: var(--prod)"><span>Dossier</span><div class="chips"><span class="chip solid" tabindex="0" data-tip="Surface en log : le prix augmente moins vite que la surface.">log surface</span><span class="chip solid" tabindex="0" data-tip="À surface égale, le nombre de pièces change l'usage et le prix.">pièces</span><span class="chip solid" tabindex="0" data-tip="Maison ou appartement : deux marchés aux prix au m² différents.">type</span><span class="chip solid" tabindex="0" data-tip="Niveau de prix régional, utile là où les données locales manquent.">département</span><span class="chip solid" tabindex="0" data-tip="État déclaré : les travaux à prévoir font un des premiers écarts de prix entre biens voisins.">état</span><span class="chip solid" tabindex="0" data-tip="Étiquette énergie : coût d'usage, et interdiction de louer les passoires F et G.">DPE</span><span class="chip solid" tabindex="0" data-tip="Âge du bien à la date de valeur : neuf, récent ou ancien ne se valent pas.">âge</span></div></div>
+        <div class="fg" style="--c: var(--dvf)"><span>DVF</span><div class="chips"><span class="chip" tabindex="0" data-tip="Prix médian au m² de la commune, même type, 84 mois de ventes publiées : le niveau de prix local. ⊞ 84 mois cherché par grille {6, 12, 24, 36, 60, 84, 120}.">€/m² commune</span><span class="chip" tabindex="0" data-tip="Prix médian au m² des 10 ventes géographiquement les plus proches : le prix de la rue. ⊞ K = 10 cherché par grille {5, 10, 20, 50, 100, 200}.">€/m² 10 voisins</span><span class="chip" tabindex="0" data-tip="Dernière vente du même bien, actualisée par l'indice local : le meilleur comparable. ⊞ 25 m et ± 20 % cherchés par grille (rayon {0, 10, 25, 50 m} × tolérance {5, 10, 20, 30 %}).">dernier prix</span><span class="chip" tabindex="0" data-tip="Âge de cette dernière vente : plus elle est ancienne, moins son prix est fiable.">ancienneté vente</span></div></div>
+        <div class="fg" style="--c: var(--ademe)"><span>ADEME</span><div class="chips"><span class="chip" tabindex="0" data-tip="Surface habituelle des logements voisins : situe le bien par rapport à la norme locale. ⊞ 500 cherché par grille {200, 500, 1000}.">surface DPE voisins</span></div></div>
+        <div class="fg" style="--c: var(--insee)"><span>Filosofi</span><div class="chips"><span class="chip" tabindex="0" data-tip="Habitants du carreau de 200 m : densité fine du quartier.">population</span><span class="chip" tabindex="0" data-tip="Niveau de vie moyen du carreau de 200 m : richesse du quartier.">niveau de vie</span></div></div>
+        <div class="fg" style="--c: var(--bdnb)"><span>BDNB</span><div class="chips"><span class="chip" tabindex="0" data-tip="Nombre de logements du bâtiment : petite copropriété ou grande résidence.">logements</span><span class="chip" tabindex="0" data-tip="Nombre de niveaux : plain-pied, maison à étages, immeuble.">niveaux</span><span class="chip" tabindex="0" data-tip="Hauteur du bâtiment en m, complète le nombre de niveaux.">hauteur</span><span class="chip" tabindex="0" data-tip="Matériau des murs (pierre, brique, béton...) : signal d'époque et de standing.">murs</span></div></div>
+        <div class="fg" style="--c: var(--qpv)"><span>QPV</span><div class="chips"><span class="chip" tabindex="0" data-tip="Quartier prioritaire, souvent moins cher que les rues voisines.">dans un QPV</span></div></div>
+        <div class="legend"><span><span class="chip solid" style="--c: var(--muted)">plein</span> champ du dossier</span><span><span class="chip" style="--c: var(--muted)">contour</span> reconstitué</span><span>19 features</span></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stack">
+        <div class="step" style="--c: var(--muted)"><b>Mise en forme</b><small>manquant → médiane + indicateur · catégories → one-hot</small></div>
+        <div class="down">↓</div>
+        <div class="step" style="--c: var(--accent)"><b>HistGradientBoosting</b><small>perte absolue · cible log(prix)</small>
+          <div class="hp"><div><b>0,01 <span class="gs" tabindex="0" data-tip="Cherché par grille : {0,01 ; 0,03 ; 0,1}. Retenu : 0,01. Validation interne au train.">⊞</span></b>lr</div><div><b>127 <span class="gs" tabindex="0" data-tip="Cherché par grille : {31, 63, 127, 255}. Retenu : 127. Validation interne au train.">⊞</span></b>feuilles</div><div><b>3000 <span class="gs" tabindex="0" data-tip="Cherché par grille : {300, 1000, 3000}, puis {3000, 6000}. Retenu : 3000. Validation interne au train.">⊞</span></b>itérations</div><div><b>5 <span class="gs" tabindex="0" data-tip="Cherché par grille : {5, 20}, puis {2, 5}. Retenu : 5. Validation interne au train.">⊞</span></b>min/feuille</div><div><b>1 <span class="gs" tabindex="0" data-tip="Cherché par grille : {1, 10}, puis {0, 1}. Retenu : 1. Validation interne au train.">⊞</span></b>L2</div><div><b>0,15 <span class="gs" tabindex="0" data-tip="Cherché par grille : {0,15 ; 0,5}, puis {0,08 ; 0,15}. Retenu : 0,15. Validation interne au train.">⊞</span></b>max_features</div></div></div>
+        <div class="down">↓</div>
+        <div class="step" style="--c: var(--dvf)"><b>Prix estimé</b><small>exp(log prix) · 60 ms / 1000 biens</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="border-left: 4px solid var(--ademe)">
+    <h2>Notes et critiques</h2>
+    <ul style="margin:0;padding-left:18px">
+      <li>Actualisation du dernier prix : tester <code>cl_market_trends</code> (Yanport) à la place de l’indice DVF. À vérifier.</li>
+      <li>Données prod peut-être non valides réglementairement : refaire la boucle avec DVF et Adnov seuls.</li>
+      <li>Filosofi, BDNB : utiliser les millésimes plus anciens au lieu de « manquant », ou appliquer le millésime actuel aux dates antérieures.</li>
+      <li>Manquants : seule l’imputation par la médiane a été utilisée. Tester d’autres méthodes (NaN natifs du boosting, CatBoost, etc.).</li>
+      <li>Tester d’autres variantes de boosting (XGBoost, CatBoost, LightGBM).</li>
+      <li>Peu de sources ouvertes se sont révélées utiles, en particulier la base des équipements (BPE) : étonnant.</li>
+      <li>Aller plus loin avec l’imagerie aérienne ou Street View.</li>
+      <li>Construire des zones de marché homogènes, utiles pour l’actualisation du prix ou les prix médians.</li>
+      <li>Règle de publication DVF : peut-être trop stricte. Des sous-modèles sur DVF entier acceptent une forme de fuite dans le train, à condition de garder le test final (OOT) propre.</li>
+      <li>BDNB et QPV sont peut-être superflus : gain en validation, aucun gain en test (0,1760 → 0,1760).</li>
+      <li>Construire une fourchette de prix autour de l’estimation.</li>
+      <li>Les hyperparamètres du boosting ne sont re-réglés que dans 6 versions sur 45 ; les autres gardent ceux de leur référence. Certaines hypothèses ont pu être rejetées à cause de cela (ajouts de features ou de train jugés avec un réglage fait pour la référence). Piste : petite grille lr × feuilles × itérations pour ces hypothèses, et recherche complète sur le modèle final.</li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fr = (n, d = 4) => n.toFixed(d).replace('.', ',');
+const col = c => c ? `var(--${c})` : 'var(--line)';
+const fill = c => c ? `color-mix(in srgb, var(--${c}) 15%, var(--surface))` : 'var(--surface)';
+
+function box(x, y, w, h, c, title, lines = [], o = {}) {
+  const th = (title ? 18 : 0) + lines.length * 15;
+  let ty = y + h / 2 - th / 2 + 13, cx = x + w / 2;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="fill:${o.solid ? col(c) : fill(c)};stroke:${col(c)};stroke-width:1.5${o.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
+  if (title) { s += `<text x="${cx}" y="${ty}" text-anchor="middle" class="bt"${o.solid ? ' style="fill:var(--surface)"' : ''}>${title}</text>`; ty += 18; }
+  for (const l of lines) { s += `<text x="${cx}" y="${ty}" text-anchor="middle" class="bs"${o.solid ? ' style="fill:var(--surface)"' : ''}>${l}</text>`; ty += 15; }
+  return s;
+}
+function arrow(pts, c, o = {}) {
+  const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+  const a = Math.atan2(y2 - y1, x2 - x1), k = 8;
+  const p = (dx, dy) => `${x2 + dx},${y2 + dy}`;
+  const head = [p(0, 0), p(-k * Math.cos(a - .45), -k * Math.sin(a - .45)), p(-k * Math.cos(a + .45), -k * Math.sin(a + .45))].join(' ');
+  return `<polyline points="${pts.map(q => q.join(',')).join(' ')}" style="fill:none;stroke:${col(c)};stroke-width:1.8${o.dash ? ';stroke-dasharray:5 4' : ''}"/><polygon points="${head}" style="fill:${col(c)}"/>`;
+}
+const text = (x, y, t, cls = 'lbl', o = '') => `<text x="${x}" y="${y}" class="${cls}" ${o}>${t}</text>`;
+const gs = t => ` <tspan tabindex="0" data-tip="${t}" style="fill:var(--qpv);font-weight:700;cursor:help">⊞</tspan>`;
+const TW = 'Cherché par grille : {6, 12, 24, 36, 60, 84, 120} mois. Retenu : 84. Validation interne au train.', TK = 'Cherché par grille : {5, 10, 20, 50, 100, 200}. Retenu : 10. Validation interne au train.', TR = 'Cherché par grille : tolérance de surface {5, 10, 20, 30 %} × rayon {0, 10, 25, 50 m}. Retenu : 20 %, 25 m. Validation interne au train.', TD = 'Cherché par grille : {5, 10, 20, 50, 100, 200}, puis {200, 500, 1000}. Retenu : 500. Validation interne au train.';
+const A = '<tspan tabindex="0" data-tip="Valeur fixée par la spécification, non optimisée." style="fill:var(--muted);font-weight:700;cursor:help">a priori</tspan>';
+
+(function chart() {
+  const v = [
+    ['Base linéaire', .4045, .3797], ['+ département', .3367, .3366], ['Régression médiane', .2977, .2987],
+    ['+ €/m² commune', .2420, .2359], ['+ état du bien', .2189, .2074], ['+ €/m² voisins', .2056, .1975],
+    ['Boosting', .1928, .1964], ['+ DPE, année', .1807, .1884], ['− densité', .1796, .1896],
+    ['+ 5 petits gains', .1744, .1785], ['Réglage', .1685, .1765], ['− 4 features', .1680, .1742],
+    ['Correction tris', .1707, .1760], ['+ BDNB, QPV', .1668, .1760]];
+  const why = [
+    'Point de départ : régression linéaire sur log(prix) avec les seuls champs du dossier.',
+    'Le prix au m² varie fortement d’un département à l’autre. Un effet département donne ce niveau régional.',
+    'La métrique est une médiane d’erreur absolue. Une régression médiane optimise cette cible et résiste aux prix aberrants.',
+    'Le département est trop large. Le prix médian au m² DVF de la commune, publié avant la date de valeur, donne le niveau local.',
+    'À adresse égale, l’état du bien (travaux à prévoir ou non) fait un des premiers écarts de prix.',
+    'La commune reste hétérogène. Les 10 ventes DVF les plus proches donnent le prix de la rue.',
+    'Les effets ne sont pas additifs (état × type, surface × localisation). Un boosting à perte absolue apprend ces interactions.',
+    'DPE, année de construction et densité communale : coût d’usage, contraintes de location et époque du bâti.',
+    'La densité communale est redondante avec les prix au m² locaux. La retirer simplifie le modèle sans perte.',
+    'Cinq ajouts trop petits pour être validés seuls, testés ensemble : âge du bien, carreau INSEE, DPE ADEME voisins, dernière vente du même bien, régularisation.',
+    'Les nouvelles features changent le meilleur réglage. Grille sur le taux d’apprentissage, les feuilles, les itérations et la régularisation.',
+    'Sélection par permutation : 4 features sans apport retirées. Modèle plus simple, même performance.',
+    'Des tris non stables rendaient deux features dépendantes de l’ordre de lecture. Version corrigée, quel que soit le score.',
+    'Le bâtiment BDNB (logements, niveaux, hauteur, murs) situe le bien dans son immeuble. Les QPV sont souvent moins chers que leurs voisins.'];
+  const prov = [['méta AVM', .2014, 'warn'], ['CASAFARI', .213, 'muted'], ['CITYSCAN', .197, 'muted'], ['YANPORT', .200, 'muted']];
+  const X0 = 70, X1 = 800, Y0 = 24, Y1 = 340, lo = .14, hi = .42;
+  const x = i => X0 + i * (X1 - X0) / (v.length - 1), y = a => Y1 - (a - lo) / (hi - lo) * (Y1 - Y0);
+  let s = `<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>`;
+  for (let t = .15; t <= .4001; t += .05) s += `<line x1="${X0}" x2="${X1}" y1="${y(t)}" y2="${y(t)}" class="grid"/>` + text(X0 - 10, y(t) + 4, fr(t, 2), 'ax', 'text-anchor="end"');
+  s += text(16, Y0 + 150, 'ALE médiane ↓', 'ax', `transform="rotate(-90 16 ${Y0 + 150})" text-anchor="middle"`);
+  s += `<path d="M${x(0)},${Y1} ${v.map((d, i) => `L${x(i)},${y(d[2])}`).join(' ')} L${x(v.length - 1)},${Y1} Z" style="fill:url(#area)"/>`;
+  const labels = prov.map(p => ({ t: `${p[0]} ${fr(p[1], 3)}`, y: y(p[1]), c: p[2] })).sort((a, b) => a.y - b.y);
+  for (const p of prov) s += `<line x1="${X0}" x2="${X1}" y1="${y(p[1])}" y2="${y(p[1])}" style="stroke:var(--${p[2]});stroke-width:${p[2] === 'warn' ? 2 : 1.4};stroke-dasharray:6 5"/>`;
+  labels.forEach((l, i) => { l.ly = i && l.y - labels[i - 1].ly < 16 ? labels[i - 1].ly + 16 : l.y; });
+  for (const l of labels) s += `<polyline points="${X1},${l.y} ${X1 + 12},${l.ly} ${X1 + 18},${l.ly}" style="fill:none;stroke:var(--${l.c});stroke-width:1"/>` + text(X1 + 22, l.ly + 4, l.t, 'lbl', `style="fill:var(--${l.c === 'warn' ? 'warn' : 'muted'})"`);
+  s += `<polyline points="${v.map((d, i) => `${x(i)},${y(d[2])}`).join(' ')}" style="fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round"/>`;
+  v.forEach((d, i) => {
+    s += `<circle cx="${x(i)}" cy="${y(d[2])}" r="${i === v.length - 1 ? 6 : 4.5}" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"/>`;
+    s += `<g class="tipg" tabindex="0" data-tip="${why[i]}">` + text(x(i), Y1 + 16, `${d[0]} ⓘ`, 'lbl', `text-anchor="end" transform="rotate(-38 ${x(i)} ${Y1 + 16})"`) + '</g>';
+  });
+  s += text(x(0) + 10, y(v[0][2]) - 8, fr(v[0][2]), 'ax');
+  s += `<text x="${x(v.length - 1)}" y="${y(v[v.length - 1][2]) + 26}" text-anchor="middle" style="fill:var(--accent);font:600 15px var(--f-mono)">${fr(v[v.length - 1][2])}</text>`;
+  s += `<line x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}" style="stroke:var(--muted);stroke-width:1"/>`;
+  $('chart').innerHTML = s;
+})();
+
+(function metric() {
+  let s = '';
+  s += box(20, 8, 960, 46, 'prod', 'Dossiers prod · cl_production_data · 32 909 dossiers', [], { solid: true });
+  s += arrow([[300, 54], [300, 86]], 'prod') + arrow([[687, 54], [687, 86]], 'prod') + arrow([[887, 54], [887, 86]], 'prod');
+  s += box(20, 88, 560, 80, 'prod', 'Entraînement', ['purchase_month < 2026-08 · 22 338 dossiers', 'apprend + grilles d’hyperparamètres internes']);
+  s += box(592, 88, 190, 80, 'prod', 'Validation', ['2026-08 et 09 · 5 943', 'décide'], { solid: true });
+  s += box(794, 88, 186, 80, 'prod', 'Test', ['2026-10 et 11 · 4 628', 'informatif'], { dash: true });
+  s += text(20, 190, 'cible y = price_ground_truth du dossier · features DVF, ADEME, INSEE, BDNB, QPV recalculées à la date de valeur (plus bas)', 'bs');
+  const row = 238, h = 76;
+  s += box(20, row, 160, h, '', 'Prédiction', ['log ŷ']);
+  s += box(220, row, 190, h, 'accent', '|log ŷ − log y|', ['erreur par dossier (ALE)']);
+  s += box(450, row, 160, h, 'accent', 'Médiane', ['sur la validation'], { solid: true });
+  s += box(650, row, 170, h, 'accent', 'Gain vs référence', ['bootstrap apparié', '1000 tirages → IC95', A]);
+  s += box(860, row - 14, 120, 44, 'qpv', 'IC95 > 0', ['validée'], { solid: true });
+  s += box(860, row + 46, 120, 44, 'warn', 'sinon', ['rejetée']);
+  s += arrow([[180, row + 38], [218, row + 38]], 'muted') + arrow([[410, row + 38], [448, row + 38]], 'muted') + arrow([[610, row + 38], [648, row + 38]], 'muted');
+  s += arrow([[820, row + 30], [858, row + 8]], 'qpv') + arrow([[820, row + 46], [858, row + 68]], 'warn');
+  s += arrow([[687, 168], [687, 210], [530, 210], [530, row - 2]], 'prod', { dash: true });
+  s = `<rect x="636" y="214" width="356" height="126" rx="14" style="fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:5 5"/>` + s;
+  const rule = 'Une version est validée si son gain en validation est statistiquement significatif : l’IC95 du gain (bootstrap apparié, 1000 tirages) est entièrement au-dessus de 0. Exception : une version plus simple est aussi validée si l’IC95 contient 0 et que le gain ponctuel est ≥ 0. Sinon, elle est rejetée.';
+  s += `<g class="tipg" tabindex="0" data-tip="${rule}"><circle cx="978" cy="214" r="11" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"/><text x="978" y="219" text-anchor="middle" style="fill:var(--surface);font:700 13px var(--f-body)">?</text></g>`;
+  $('metric').innerHTML = s;
+})();
+
+(function pipe() {
+  let s = '';
+  const SX = 10, SW = 180, PX = 250, PW = 280, BUS = 580;
+  const src = [['prod', 20, 110, 'Dossiers prod', ['32 909 dossiers', 'prix = cible']], ['dvf', 172, 168, 'DVF', ['ventes 2014 → 2026-06']],
+    ['ademe', 355, 50, 'DPE ADEME', []], ['insee', 415, 50, 'Filosofi', []], ['bdnb', 475, 50, 'BDNB', []], ['qpv', 552, 50, 'QPV', []]];
+  for (const [c, y, h, t, l] of src) s += box(SX, y, SW, h, c, t, l, { solid: true });
+  const steps = [['prod', 20, 'Découpage temporel', ['train · val · test']], ['prod', 80, 'Features du dossier', ['log surface · département · âge']],
+    ['dvf', 172, '€/m² médian commune × type', ['fenêtre 84 mois publiée' + gs(TW)]], ['dvf', 230, '€/m² médian des 10 voisins', ['géo. les plus proches' + gs(TK)]],
+    ['ademe', 355, 'DPE voisins', ['surface médiane des 500' + gs(TD)]],
+    ['insee', 415, 'Carreau 200 m', ['population · niveau de vie']], ['bdnb', 475, 'Bâtiment', ['logements · niveaux · hauteur · murs']],
+    ['qpv', 552, 'Quartier prioritaire', ['dedans / dehors']]];
+  const tips = [
+    'Évaluer comme en production : le modèle apprend sur le passé et il est jugé sur des mois qu’il n’a jamais vus.',
+    'Log surface : le prix augmente moins vite que la surface. Département : niveau de prix régional. Âge : neuf, récent ou ancien ne se valent pas.',
+    'Niveau de prix de la commune pour ce type de bien, sur les seules ventes déjà publiées. Point de départ de l’estimation locale.',
+    'Deux quartiers d’une même ville n’ont pas le même prix. Les 10 ventes les plus proches donnent le prix de la rue.',
+        'Situer la surface du bien dans son environnement. Un bien atypique pour son quartier doit être ajusté par rapport à la norme locale.',
+    'Revenu et densité à 200 m : distinguent des rues que le €/m² communal mélange.',
+    'Taille et nature de l’immeuble : petite copropriété, grande résidence, maison à étages. Le bâtiment pèse sur le prix.',
+    'Un quartier prioritaire est souvent moins cher que les rues voisines, ce que le €/m² local ne voit pas.'];
+  steps.forEach(([c, y, t, l], i) => {
+    s += `<g class="tipg" tabindex="0" data-tip="${tips[i]}">` + box(PX, y, PW, 50, c, t, l) + `<text x="${PX + PW - 10}" y="${y + 17}" text-anchor="end" class="bs">ⓘ</text></g>`;
+    s += `<line x1="${PX + PW}" x2="${BUS}" y1="${y + 25}" y2="${y + 25}" style="stroke:var(--${c});stroke-width:1.6"/>`;
+  });
+  s += `<g class="tipg" tabindex="0" data-tip="Retrouver la dernière vente du même bien dans DVF : même adresse, ou vente à 25 m ou moins de surface ± 20 %.">` + box(PX, 288, 125, 50, 'dvf', 'Dernière vente', ['prix · date']) + '</g>';
+  s += arrow([[PX + 125, 313], [PX + 141, 313]], 'dvf');
+  s += `<g class="tipg" tabindex="0" data-tip="Le meilleur comparable est le bien lui-même. Son dernier prix, actualisé par l’indice semestriel dépt × type, ancre l’estimation. L’ancienneté dit quelle confiance lui donner.">` + box(PX + 143, 288, PW - 143, 50, 'dvf', 'Prix actualisé', ['+ ancienneté (mois)'], { solid: true }) + `<text x="${PX + PW - 8}" y="305" text-anchor="end" class="bs" style="fill:var(--surface)">ⓘ</text></g>`;
+  s += `<line x1="${PX + PW}" x2="${BUS}" y1="313" y2="313" style="stroke:var(--dvf);stroke-width:1.6"/>`;
+  s += arrow([[SX + SW, 45], [PX - 2, 45]], 'prod') + arrow([[SX + SW, 105], [PX - 2, 105]], 'prod');
+  for (const y of [197, 255, 313]) s += arrow([[SX + SW, y], [PX - 2, y]], 'dvf');
+  for (const [c, y] of [['ademe', 380], ['insee', 440], ['bdnb', 500], ['qpv', 577]]) s += arrow([[SX + SW, y], [PX - 2, y]], c);
+  s += `<line x1="${BUS}" x2="${BUS}" y1="45" y2="577" style="stroke:var(--muted);stroke-width:2.5;stroke-linecap:round"/>`;
+  s += arrow([[BUS, 315], [618, 315]], 'muted');
+  s += box(620, 265, 160, 100, '', 'train · val · test', ['.parquet par version', '22 338 · 5 943 · 4 628', '45 colonnes']);
+  s += arrow([[780, 315], [818, 315]], 'accent');
+  s += box(820, 250, 170, 130, 'accent', 'Cœur du modèle AVM', ['boosting · perte absolue', '19 features'], { solid: true });
+  s += arrow([[905, 380], [905, 438]], 'accent');
+  s += box(820, 440, 170, 56, 'dvf', 'Prix estimé', []);
+  s += text(620, 410, 'date de valeur = purchase_month', 'bs') + text(620, 428, 'aucune donnée publiée après', 'bs');
+  $('pipe').innerHTML = s;
+})();
+
+(function dvf() {
+  let s = '';
+  const t0 = 2018.5, t1 = 2027.5, X0 = 40, X1 = 960, x = t => X0 + (t - t0) / (t1 - t0) * (X1 - X0), Y = 62;
+  const wStart = 2019.0, wEnd = 2026.0, pm = 2026 + 7 / 12;
+  s += `<rect x="${x(wStart)}" y="${Y - 20}" width="${x(wEnd) - x(wStart)}" height="40" rx="8" style="fill:color-mix(in srgb, var(--dvf) 22%, var(--surface));stroke:var(--dvf);stroke-width:1.5"/>`;
+  s += text((x(wStart) + x(wEnd)) / 2, Y + 5, 'fenêtre 84 mois publiée' + gs(TW), 'bt', 'text-anchor="middle"');
+  s += `<rect x="${x(wEnd)}" y="${Y - 20}" width="${x(pm) - x(wEnd)}" height="40" style="fill:color-mix(in srgb, var(--muted) 14%, var(--surface));stroke:var(--muted);stroke-dasharray:4 4"/>`;
+  s += text(x(pm) - 6, Y - 28, 'non publié', 'bs', 'text-anchor="end"');
+  s += `<line x1="${x(pm)}" x2="${x(pm)}" y1="${Y - 46}" y2="${Y + 26}" style="stroke:var(--warn);stroke-width:2.5"/>`;
+  s += `<text x="${x(pm) + 6}" y="${Y - 36}" style="fill:var(--warn);font:600 12px var(--f-body)">date de valeur</text>`;
+  s += `<line x1="${X0}" x2="${X1}" y1="${Y + 30}" y2="${Y + 30}" style="stroke:var(--muted)"/>`;
+  for (let yr = 2019; yr <= 2027; yr++) s += `<line x1="${x(yr)}" x2="${x(yr)}" y1="${Y + 26}" y2="${Y + 34}" style="stroke:var(--muted)"/>` + text(x(yr), Y + 48, yr, 'ax', 'text-anchor="middle"');
+  s += arrow([[500, 118], [500, 130], [270, 130], [270, 146]], 'dvf') + arrow([[500, 130], [730, 130], [730, 146]], 'dvf');
+  s += box(60, 148, 420, 56, 'dvf', '€/m² médian commune × type', []);
+  s += box(520, 148, 420, 56, 'dvf', '€/m² médian des 10 voisins', ['10 ventes géographiquement les plus proches · même type' + gs(TK)]);
+  s += text(500, 232, 'ventes dédoublonnées · prix et surface > 0', 'bs', 'text-anchor="middle"');
+  $('dvf').innerHTML = s;
+})();
+
+(function prev() {
+  let s = '';
+  s += box(20, 105, 170, 90, 'prod', 'Bien estimé', ['adresse · lat/lon', 'surface · type'], { solid: true });
+  s += box(250, 30, 220, 76, 'dvf', 'Même adresse', ['commune · n° · suffixe', 'dernier mot de la voie']);
+  s += box(250, 194, 220, 76, 'dvf', 'Vente proche', ['≤ 25 m' + gs(TR), 'surface ± 20 %' + gs(TR)]);
+  s += box(530, 110, 190, 80, 'dvf', 'Filtre', ['même type', 'acte ≤ fin publiée']);
+  s += box(770, 20, 210, 84, 'dvf', 'Vente la plus récente', ['si égalité : surface la plus proche,', 'puis vente la plus proche']);
+  s += box(770, 170, 210, 110, 'dvf', 'Vente retenue', ['prix · date de l’acte', '↓ actualisation']);
+  s += arrow([[190, 135], [248, 72]], 'prod') + arrow([[190, 165], [248, 228]], 'prod');
+  s += arrow([[470, 68], [528, 135]], 'dvf') + arrow([[470, 232], [528, 165]], 'dvf');
+  s += arrow([[720, 150], [745, 150], [745, 62], [768, 62]], 'dvf') + arrow([[875, 104], [875, 168]], 'dvf');
+  s += `<text x="595" y="240" text-anchor="middle" style="fill:var(--dvf);font:600 20px var(--f-display)">28 %</text>` + text(595, 258, 'des dossiers appariés', 'bs', 'text-anchor="middle"');
+  $('prev').innerHTML = s;
+})();
+(function idx() {
+  let s = '';
+  s += box(20, 20, 220, 60, 'dvf', 'Ventes DVF publiées', ['toutes, 2014 → fin publiée']);
+  s += box(20, 115, 220, 60, 'dvf', 'Groupes', ['dépt × type × semestre']);
+  s += box(20, 210, 220, 60, 'dvf', 'Indice I(s), s = semestre', ['médiane log €/m² du groupe'], { solid: true });
+  s += arrow([[130, 80], [130, 113]], 'dvf') + arrow([[130, 175], [130, 208]], 'dvf');
+  const n = 14, X0 = 330, X1 = 940, Y0 = 40, Y1 = 200;
+  const I = Array.from({ length: n }, (_, k) => .012 * k + .008 * Math.sin(k * 1.3));
+  const lo = Math.min(...I) - .01, hi = Math.max(...I) + .01;
+  const x = k => X0 + k * (X1 - X0) / (n - 1), y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0);
+  s += `<line x1="${X0}" x2="${X1}" y1="${Y1 + 10}" y2="${Y1 + 10}" style="stroke:var(--muted)"/>`;
+  for (let yr = 0; yr < 7; yr++) s += text(x(2 * yr) + (X1 - X0) / (n - 1) / 2, Y1 + 26, 2019 + yr, 'ax', 'text-anchor="middle"');
+  s += `<polyline points="${I.map((v, k) => `${x(k)},${y(v)}`).join(' ')}" style="fill:none;stroke:var(--dvf);stroke-width:2.5;stroke-linejoin:round"/>`;
+  I.forEach((v, k) => { s += `<circle cx="${x(k)}" cy="${y(v)}" r="3" style="fill:var(--dvf)"/>`; });
+  const a = 1, b = n - 1;
+  for (const [k, c, t] of [[a, 'prod', 'semestre de la dernière vente'], [b, 'warn', 'dernier semestre publié']]) {
+    s += `<line x1="${x(k)}" x2="${x(k)}" y1="${y(I[k])}" y2="${Y1 + 10}" style="stroke:var(--${c});stroke-width:1.5;stroke-dasharray:4 4"/>`;
+    s += `<circle cx="${x(k)}" cy="${y(I[k])}" r="6" style="fill:var(--${c});stroke:var(--surface);stroke-width:2"/>`;
+    s += text(x(k) + (k === a ? 10 : -10), y(I[k]) + (k === a ? 18 : -12), t, 'bs', `text-anchor="${k === a ? 'start' : 'end'}" style="fill:var(--${c})"`);
+  }
+  s += `<line x1="${x(b) + 14}" x2="${x(b) + 14}" y1="${y(I[a])}" y2="${y(I[b])}" style="stroke:var(--accent);stroke-width:2"/>`;
+  s += `<line x1="${x(a)}" x2="${x(b) + 18}" y1="${y(I[a])}" y2="${y(I[a])}" style="stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3"/>`;
+  s += text(x(b) + 20, (y(I[a]) + y(I[b])) / 2 + 4, 'ΔI', 'bt', 'style="fill:var(--accent)"');
+  s += text(X0, 28, 'courbe illustrative · un département, un type', 'ax');
+  s += box(330, 240, 340, 54, 'dvf', 'feature : dernier prix actualisé', ['log(prix de la vente retenue) + ΔI'], { solid: true });
+  s += box(690, 240, 290, 54, 'dvf', 'feature : ancienneté (mois)', ['date de valeur − date de l’acte'], { solid: true });
+  $('idx').innerHTML = s;
+})();
+
+(function geo() {
+  let s = '';
+  const para = (x, y, w, h, c, t, l) => {
+    const k = 14, cx = x + w / 2;
+    let o = `<polygon points="${x + k},${y} ${x + w},${y} ${x + w - k},${y + h} ${x},${y + h}" style="fill:${fill(c)};stroke:${col(c)};stroke-width:1.5"/>`;
+    o += text(cx, y + h / 2 - (l.length ? 2 : -5), t, 'bt', 'text-anchor="middle"');
+    l.forEach((v, i) => { o += text(cx, y + h / 2 + 15 + i * 14, v, 'bs', 'text-anchor="middle"'); });
+    return o;
+  };
+  const leg = [['para', 'donnée source'], ['diamond', 'filtre'], ['rect', 'calcul'], ['solid', 'feature produite']];
+  leg.forEach(([k, t], i) => {
+    const x = 20 + i * 240, y = 8;
+    if (k === 'para') s += `<polygon points="${x + 6},${y} ${x + 34},${y} ${x + 28},${y + 18} ${x},${y + 18}" style="fill:${fill('')};stroke:var(--muted);stroke-width:1.5"/>`;
+    if (k === 'diamond') s += `<rect x="${x}" y="${y}" width="34" height="18" rx="4" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3"/>`;
+    if (k === 'rect') s += `<rect x="${x}" y="${y}" width="34" height="18" rx="4" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.5"/>`;
+    if (k === 'solid') s += `<rect x="${x}" y="${y}" width="34" height="18" rx="6" style="fill:var(--muted)"/>`;
+    s += text(x + 44, y + 14, t, 'bs');
+  });
+  const lanes = [
+    ['ademe', 'DPE ADEME', ['même dépt × type'], ['DPE reçu avant le mois', 'de la date de valeur'], 'sinon ignoré', '500 DPE les plus proches', ['K = 500' + gs(TD)], 'surface DPE voisins', ['médiane log m²']],
+    ['insee', 'Filosofi 2021', ['carreaux 200 m'], ['date de valeur > 2026-02'], 'sinon manquant', 'carreau du bien', ['projection LAEA (grille INSEE)']],
+    ['bdnb', 'BDNB', ['millésime publié à la date'], ['date ≥ 2026-02, adresse connue'], 'sinon manquant', 'adresse BDNB la plus proche', ['Lambert 93, même commune']],
+    ['qpv', 'Contours QPV', ['2015 et 2024'], ['contours 2024 si date ≥ 2024-01'], 'sinon contours 2015', 'point dans polygone', ['ray casting']]];
+  const outs = [['surface DPE voisins', ['médiane log m²']], ['population', ['niveau de vie / habitant']], ['bâtiment', ['logements · niveaux · hauteur · murs']], ['dans un QPV', ['0 / 1']]];
+  lanes.forEach(([c, st, sl, cond, no, ct, cl], i) => {
+    const y = 48 + i * 100, h = 72, cy = y + h / 2;
+    s += para(10, y, 180, h, c, st, sl) + arrow([[190, cy], [208, cy]], c);
+    s += box(210, y, 236, h, '', '', [...cond, no], { dash: true }) + arrow([[446, cy], [468, cy]], c);
+    s += box(470, y, 250, h, c, ct, cl) + arrow([[720, cy], [758, cy]], c);
+    s += box(760, y, 230, h, c, outs[i][0], outs[i][1], { solid: true });
+  });
+  $('geo').innerHTML = s;
+})();
+
+(function svgTips() {
+  const tip = document.createElement('div');
+  tip.className = 'svgtip'; tip.hidden = true; document.body.appendChild(tip);
+  const hide = () => { tip.hidden = true; };
+  document.querySelectorAll('svg [data-tip]').forEach(g => {
+    const show = () => {
+      tip.textContent = g.dataset.tip; tip.hidden = false;
+      const r = g.getBoundingClientRect();
+      tip.style.left = Math.min(Math.max(8, r.left), innerWidth - tip.offsetWidth - 8) + 'px';
+      tip.style.top = (r.bottom + 6) + 'px';
+    };
+    g.addEventListener('mouseenter', show); g.addEventListener('focus', show);
+    g.addEventListener('mouseleave', hide); g.addEventListener('blur', hide);
+  });
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
+})();
+</script>
